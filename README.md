@@ -90,6 +90,21 @@ Then open:
 http://localhost:5173
 ```
 
+### 3. Render deployment
+
+This repo includes a `render.yaml` blueprint for Render deployment.
+
+Backend service:
+- root directory: `backend`
+- build command: `pip install -r requirements.txt`
+- start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+
+Frontend service:
+- root directory: `frontend`
+- build command: `npm install && npm run build`
+- publish directory: `dist`
+- set `VITE_API_BASE_URL` to the backend URL
+
 ## Environment variables
 
 Create a `.env` file in the backend folder with values like:
