@@ -1,4 +1,5 @@
 import os
+import threading
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,7 +29,7 @@ app.add_middleware(
 @app.on_event("startup")
 def on_startup():
     init_db()
-    ensure_knowledge_base_index()
+    threading.Thread(target=ensure_knowledge_base_index, daemon=True).start()
 
 
 @app.get("/api/health")

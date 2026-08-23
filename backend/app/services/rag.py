@@ -103,6 +103,8 @@ def ingest_role_document(role: str, source_name: str, text: str) -> int:
 def retrieve(role: str, query: str, top_k: int = None) -> List[Dict]:
     """Return top-k chunks for a role, each as {"id", "text", "metadata"}."""
     top_k = top_k or settings.retrieval_top_k
+    if collection_count() == 0:
+        ensure_knowledge_base_index()
     collection = get_collection()
     results = collection.query(
         query_texts=[query],
