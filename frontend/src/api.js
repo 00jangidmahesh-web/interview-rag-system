@@ -1,4 +1,5 @@
-const BASE = "/api";
+const rawBase = import.meta.env.VITE_API_BASE_URL || "/api";
+const BASE = rawBase.replace(/\/+$/, "");
 
 async function handle(res) {
   if (!res.ok) {
