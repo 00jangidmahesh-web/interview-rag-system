@@ -1,0 +1,23 @@
+REST API design centers on resources identified by URLs and manipulated through a small set of HTTP verbs: GET for reading, POST for creating, PUT/PATCH for updating, DELETE for removing. A well-designed REST API is stateless, meaning each request carries all the information needed to process it, with no server-side session state tied to a specific client connection.
+
+Idempotency means that making the same request multiple times has the same effect as making it once. GET, PUT, and DELETE are expected to be idempotent by convention, while POST typically is not, since it usually creates a new resource each time. This matters heavily for retry logic in distributed systems, where a client can't always tell whether a failed request actually succeeded server-side.
+
+Database indexing speeds up read queries by maintaining a separate, sorted data structure (commonly a B-tree) that maps column values to row locations, avoiding a full table scan. The tradeoff is that every index adds overhead to writes, since the index must be updated on every insert, update, or delete, and consumes additional storage.
+
+Database normalization organizes tables to reduce data redundancy and avoid update anomalies, typically up to third normal form for transactional systems. Denormalization intentionally reintroduces redundancy to optimize read performance, common in reporting/analytics systems where read speed matters more than write-time consistency overhead.
+
+Caching stores the result of expensive operations so subsequent requests can be served faster. Cache invalidation is famously one of the hardest problems in computer science: strategies include time-based expiry (TTL), write-through caching (update cache and database together), and cache-aside (application checks cache first, falls back to database and populates cache on a miss).
+
+Microservices architecture splits an application into independently deployable services, each typically owning its own data store, communicating over the network (often REST or gRPC) rather than in-process function calls. This improves independent scalability and team autonomy but introduces distributed systems problems: network latency, partial failures, and the need for patterns like circuit breakers and retries with backoff.
+
+Message queues (like RabbitMQ or Kafka) decouple producers from consumers, letting a service publish an event without needing the downstream consumer to be available at that exact moment. This improves resilience and allows consumers to process at their own pace, but introduces eventual consistency since the consumer's view of the world lags the producer's by however long the message sits in the queue.
+
+Authentication verifies who a user is; authorization determines what that user is allowed to do. JWTs (JSON Web Tokens) are a common stateless authentication mechanism: the server signs a token containing claims about the user, and any service holding the public key (or shared secret) can verify the token's authenticity without a database lookup, at the cost of not being able to instantly revoke a token before it expires.
+
+Database transactions guarantee ACID properties: Atomicity (all-or-nothing), Consistency (valid state to valid state), Isolation (concurrent transactions don't interfere), and Durability (once committed, survives a crash). Isolation levels (read uncommitted, read committed, repeatable read, serializable) trade off consistency guarantees against concurrency/performance, with stricter isolation generally reducing throughput under contention.
+
+Horizontal scaling adds more machines to share load, while vertical scaling adds more resources (CPU/RAM) to a single machine. Stateless application servers are easy to scale horizontally behind a load balancer, but the database layer is usually the harder bottleneck, addressed via read replicas, sharding, or connection pooling as load grows.
+
+Rate limiting protects a service from being overwhelmed, either by malicious clients or legitimate traffic spikes. Common algorithms include token bucket (allows short bursts up to a bucket size while enforcing an average rate) and sliding window log (tracks exact request timestamps for precise limiting at the cost of more memory).
+
+Environment-based configuration keeps secrets and deployment-specific values (database URLs, API keys) out of source code, typically injected via environment variables and validated at startup so misconfiguration fails fast rather than causing a subtle runtime bug later. This is essential for the same codebase to run correctly across dev, staging, and production without code changes.

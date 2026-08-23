@@ -1,0 +1,21 @@
+Exploratory data analysis (EDA) is the process of summarizing a dataset's main characteristics, often visually, before formal modeling. It typically includes checking for missing values, outliers, distributions of key variables, and relationships between variables, all of which shape decisions made later in the analysis pipeline.
+
+SQL joins combine rows from two or more tables based on a related column. An INNER JOIN returns only matching rows in both tables; a LEFT JOIN returns all rows from the left table plus matches from the right (with NULLs where there's no match); understanding which join type is appropriate is critical to avoid silently dropping or duplicating rows in an analysis.
+
+Window functions in SQL perform calculations across a set of rows related to the current row without collapsing them into a single output row, unlike GROUP BY. Common uses include running totals, rankings within partitions (RANK, ROW_NUMBER), and period-over-period comparisons (LAG/LEAD), which are frequently needed for time-series business metrics.
+
+A/B testing compares two variants by randomly assigning users to a control and treatment group and measuring the difference in a target metric. Statistical significance (commonly via a p-value threshold) helps distinguish a real effect from random noise, but a statistically significant result isn't automatically a practically significant one -- effect size and business context both matter.
+
+Data pipelines (ETL/ELT) extract data from source systems, transform it into a usable shape, and load it into a destination like a data warehouse. ELT (extract, load, transform) has become common with cloud warehouses like Snowflake or Redshift, since raw data is loaded first and transformation happens in-warehouse using SQL, leveraging the warehouse's compute rather than a separate transformation server.
+
+Dashboarding tools like Looker, Power BI, and Tableau let analysts build reusable, filterable visualizations on top of a semantic layer (in Looker, LookML) that defines metrics once so different dashboards stay consistent. A poorly maintained semantic layer is a common source of two dashboards disagreeing on a number that should be identical.
+
+Cohort analysis groups users by a shared starting characteristic (like signup week) and tracks a metric over time relative to that starting point, which is far more informative than an aggregate metric for understanding retention or engagement trends, since it separates the effect of "when a user joined" from "how long they've been active."
+
+Data quality issues -- duplicate records, inconsistent formatting, missing values, referential integrity violations -- can silently corrupt downstream analysis. A COALESCE(NULLIF(...)) pattern in SQL is a common way to handle a column that might contain either NULL or an empty string as a "no value" signal, normalizing it to a single representation before aggregation.
+
+Correlation does not imply causation: two variables moving together might be explained by a third confounding variable, reverse causation, or pure coincidence. Establishing causation typically requires either a randomized experiment or careful quasi-experimental methods (like difference-in-differences) when randomization isn't possible.
+
+Descriptive statistics (mean, median, standard deviation) summarize a dataset's central tendency and spread, but the mean is sensitive to outliers in skewed distributions, where the median is often a more representative "typical value." Visualizing the distribution (histogram, box plot) before choosing which summary statistic to report is generally good practice.
+
+Key business metrics in operational analytics -- like referral hierarchy performance, repayment speed, or quality-of-service scores -- often require multi-table joins across incentive, transaction, and hierarchy tables, where getting the grain (what one row represents) wrong is the most common source of double-counted or under-counted results.
