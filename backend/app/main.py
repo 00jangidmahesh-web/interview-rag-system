@@ -6,7 +6,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import init_db
 from app.routers import candidates, interview, results
-from app.services.rag import ensure_knowledge_base_index
+try:
+    from app.services.rag import ensure_knowledge_base_index
+except Exception:
+    # Optional RAG dependencies (chromadb, sentence-transformers) may be absent in
+    # the lightweight demo build. Provide a no-op fallback so the app still starts.
+    def ensure_knowledge_base_index():
+        print("Knowledge base index skipped: optional dependencies missing.")
+        return 0
 
 cors_origins = os.getenv("CORS_ORIGINS", "*")
 allowed_origins = [origin.strip() for origin in cors_origins.split(",") if origin.strip()]
