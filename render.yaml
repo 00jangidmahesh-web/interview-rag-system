@@ -3,7 +3,7 @@ services:
     name: interview-rag-backend
     env: python
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r ../requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: OPENAI_API_KEY
@@ -21,7 +21,7 @@ services:
       - key: EMBEDDING_MODEL
         value: all-MiniLM-L6-v2
       - key: CORS_ORIGINS
-        value: "*"
+        value: https://interview-rag-frontend.onrender.com
 
   - type: web
     name: interview-rag-frontend
@@ -35,4 +35,4 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_BASE_URL
-        value: https://your-backend-service-name.onrender.com
+        value: https://interview-rag-system.onrender.com/api

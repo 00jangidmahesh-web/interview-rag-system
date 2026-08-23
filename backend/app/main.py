@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import init_db
 from app.routers import candidates, interview, results
+from app.services.rag import ensure_knowledge_base_index
 
 cors_origins = os.getenv("CORS_ORIGINS", "*")
 allowed_origins = [origin.strip() for origin in cors_origins.split(",") if origin.strip()]
@@ -18,7 +19,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins if allowed_origins and allowed_origins != ["*"] else ["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -27,6 +28,7 @@ app.add_middleware(
 @app.on_event("startup")
 def on_startup():
     init_db()
+    ensure_knowledge_base_index()
 
 
 @app.get("/api/health")

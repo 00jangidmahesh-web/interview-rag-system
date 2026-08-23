@@ -9,16 +9,24 @@ Retrieval (online, called per interview session):
 """
 import os
 import re
+from pathlib import Path
 from typing import List, Dict
 
 import chromadb
 from chromadb.utils import embedding_functions
 
 from app.config import settings
+from app.services.resume_parser import extract_text_from_pdf
 
 _client = None
 _collection = None
 _embedding_fn = None
+
+ROLE_BY_SLUG = {
+    "ai_ml_engineer": "AI/ML Engineer",
+    "backend_engineer": "Backend Engineer",
+    "data_analyst": "Data Analyst",
+}
 
 
 def _get_client():
@@ -114,4 +122,66 @@ def collection_count() -> int:
     try:
         return get_collection().count()
     except Exception:
+        return 0
+
+
+def _read_document_text(path: Path) -> str:
+    if path.suffix.lower() == ".pdf":
+        return extract_text_from_pdf(path.read_bytes())
+    return path.read_text(encoding="utf-8", errors="ignore")
+
+
+def _role_from_entry(entry: Path) -> str | None:
+    def _normalize(value: str) -> str:
+        return re.sub(r"[^a-z0-9]+", "", value.lower())
+
+    if entry.is_dir():
+        normalized = _normalize(entry.name)
+        for role in ROLE_BY_SLUG.values():
+            if normalized == _normalize(role):
+                return role
+        return None
+
+    slug = entry.stem.lower()
+    return ROLE_BY_SLUG.get(slug)
+
+
+def ensure_knowledge_base_index() -> int:
+    """
+    Populate the Chroma collection from the checked-in knowledge base files when the
+    collection is empty. This keeps the app usable after a fresh Render boot where
+    the local filesystem starts empty.
+    """
+    try:
+        kb_root = Path(settings.knowledge_base_dir)
+        if not kb_root.exists():
+            return 0
+
+        if collection_count() > 0:
+            return 0
+
+        total_chunks = 0
+        for entry in sorted(kb_root.iterdir()):
+            if entry.is_dir():
+                role = _role_from_entry(entry)
+                if not role:
+                    continue
+                for file_path in sorted(entry.iterdir()):
+                    if file_path.suffix.lower() not in {".pdf", ".txt"}:
+                        continue
+                    text = _read_document_text(file_path)
+                    total_chunks += ingest_role_document(role, file_path.name, text)
+                continue
+
+            if entry.suffix.lower() not in {".pdf", ".txt"}:
+                continue
+            role = _role_from_entry(entry)
+            if not role:
+                continue
+            text = _read_document_text(entry)
+            total_chunks += ingest_role_document(role, entry.name, text)
+
+        return total_chunks
+    except Exception as exc:
+        print(f"Knowledge base ingest skipped: {exc}")
         return 0
